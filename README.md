@@ -70,3 +70,7 @@ Projede olmayan yüzeyi atlar. Statik siteye SQL injection uyarısı yazmaz.
 - Proje yeni. Yanlış ya da eksik bir kontrol görürsen issue aç; gerçek anahtar veya müşteri verisi paylaşma.
 
 OWASP ve MITRE ile bağlantılı değildir.
+
+## Lisans
+
+[MIT](LICENSE)
