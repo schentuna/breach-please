@@ -77,6 +77,10 @@ It skips anything your project does not have. A static site gets no SQL injectio
 
 This example is fictional.
 
+## Benchmark
+
+[`benchmark/`](benchmark/) has a demo app with 12 planted vulnerabilities and 6 traps, plus a safe static site. One command runs the skill on both and lists the reference files it read. No scored run has been published yet.
+
 ## Standards
 
 [OWASP Top 10:2025](https://top10.owasp.org/2025/) · [ASVS 5.0.0](https://owasp.org/www-project-application-security-verification-standard/) · [WSTG](https://owasp.org/www-project-web-security-testing-guide/) · [API Security Top 10:2023](https://owasp.org/API-Security/editions/2023/en/0x11-t10/) · [LLM Top 10 2026](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/) · [CWE](https://cwe.mitre.org/)

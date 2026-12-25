@@ -1,0 +1,6 @@
+{
+  "name": "cafe-app",
+  "private": true,
+  "dependencies": { "@supabase/ssr": "*", "@supabase/supabase-js": "*", "next": "*", "react": "*", "react-dom": "*" },
+  "devDependencies": { "@types/node": "*", "@types/react": "*", "typescript": "^5" }
+}
