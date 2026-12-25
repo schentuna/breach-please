@@ -16,7 +16,7 @@ Read the project first, then think about threats. Work out:
 - **Inputs:** forms, URL parameters, APIs, file uploads, webhooks, CMS content, third-party scripts.
 - **External accounts:** domain, DNS, hosting, Git, CMS, email.
 
-Do not review, or give advice about, a surface the project does not have. An SQL injection warning on a static site is noise.
+If the project is not a web project (for example, an offline mobile app), say so and review only the parts that apply, such as its API or database. Do not review, or give advice about, a surface the project does not have. An SQL injection warning on a static site is noise.
 
 Match the work to the stage:
 
@@ -46,6 +46,7 @@ The Top 10 is an awareness list, not proof of adequate security. Do not write re
 ### Every project
 
 - **Secrets (A02, A07):** look for keys in the code, Git history, build output and variables sent to the browser (`NEXT_PUBLIC_`, `VITE_`). If you find one, report only its location, never its value. Deleting a leaked key is not enough, it must be revoked and replaced.
+- **Default credentials (A07, CWE-1392):** look for usernames and passwords in seed scripts, READMEs, login page hints, placeholders and tests. A demo password shown on a public login page is Critical if it works in production. Do not try it on a live site, ask the user whether it is in use. Do not repeat the password in the report.
 - **Packages (A03):** is there a lockfile, and does CI use a locked install such as `npm ci`? Run `npm audit`. For a newly added package, verify its name, repository and history. Suggest disabling install scripts and waiting a few days before taking new releases, but do not delay an urgent security patch.
 - **Framework version (A03):** read the installed version from the lockfile and compare it with the vendor's current security advisories. Do not state versions from memory, they go out of date quickly. Without internet access, write "not verified".
 - **XSS (A05):** look for `innerHTML`, `dangerouslySetInnerHTML`, `eval`, HTML generated from Markdown and JSON embedded in `<script>`. HTML from users or a CMS must pass through a sanitizer. In JSON-LD, `<` must be written as `\u003c`. For external links, allow only expected schemes such as `https:`, `mailto:` and `tel:`.
@@ -75,6 +76,7 @@ The Top 10 is an awareness list, not proof of adequate security. Do not write re
 - **SSRF and redirects (A01):** use an allowlist when the server sends a request, or redirects, to a URL the user supplied.
 - **CSRF and CORS (A01, A02):** check the Origin or a token on state-changing requests that use cookies. Never reflect the incoming Origin in CORS responses that allow credentials.
 - **Errors (A10):** when an error occurs, the operation must be denied, not fall through to "continue". Do not show stack traces to users.
+- **Ignored errors (A10, CWE-252):** some clients return errors instead of throwing them. `supabase-js` returns `{ error }`, so a bare `await` or a `Promise.all` hides a failed write. Check every write, above all when a second step depends on it. Steps that must succeed together, such as recording a payment and closing an order, belong in one database transaction.
 - **Webhooks (A08):** verify the signature over the raw body, and make repeated delivery of the same event harmless.
 
 ### If there is a login or admin panel
@@ -90,10 +92,13 @@ When the browser connects directly to the database, RLS is the real security bou
 
 - **Is RLS on:** every table in a schema exposed through the API must have RLS enabled. In migrations, look for `enable row level security` for each `create table`. Live settings can differ from migrations, so verify them in the database if you have access.
 - **Is the policy right:** `using (true)` is acceptable only for public data. Being signed in is not enough, the policy must check that the row belongs to that user or tenant. For INSERT and UPDATE, `with check` must stop a record from being moved to another tenant.
+- **Can users raise their own role (CWE-269):** a policy such as `id = auth.uid()` on a profile table also lets users change their own `role` column. Make role changes admin-only, or grant UPDATE only on safe columns. Check signup triggers too: a role read from `raw_user_meta_data` lets a new account choose to be an admin. The trigger should set a fixed, lowest role.
+- **Write policies:** "signed in" is often too broad for writes. Can ordinary staff edit prices, change or delete closed orders, insert payments, or write audit log rows in someone else's name? Audit rows should take the user from `auth.uid()`, not from the request.
 - **Where the tenant identity comes from:** do not trust a `tenant_id` taken directly from the request body or URL. Verify membership on the server or in the policy. Do not trust a role stored in `user_metadata`, because users can change it themselves.
 - **Keys:** a publishable/anon key in the browser is normal and is not a finding on its own. A `service_role` or secret key bypasses RLS and may exist only on the server. Every endpoint that uses it must do its own authorization check.
-- **Paths around RLS:** views bypass RLS by default, so look for `security_invoker = true`. `security definer` functions need an authorization check and a fixed `search_path`. Check Storage buckets and Realtime channels too.
+- **Paths around RLS:** views bypass RLS by default, so look for `security_invoker = true`. `security definer` functions need an authorization check and a fixed `search_path`. In Postgres, everyone can execute a new function by default, so `grant execute ... to service_role` restricts nothing on its own. Look for a matching `revoke execute ... from public, anon, authenticated`. Check Storage buckets and Realtime channels too.
 - **Testing:** create two tenants in the user's own test environment. With A's session, try to read, change and delete B's record, and to insert a record on behalf of B. All four must fail. An empty result can mislead, so confirm that B really has a record.
+- **Without a test environment:** load the schema into a throwaway local Postgres (such as PGlite), create the `anon` and `authenticated` roles and a stand-in for `auth.uid()`, then run the same attempts as each role. Match Supabase's default grants, and say in the report that this was a local copy, not the live database.
 - When moving from RLS to a separate backend (such as .NET), match every rule in the policies to its equivalent in the new API, one by one. A rule lost silently in the move leaks data.
 
 ### If there are payments, orders or critical business rules
@@ -122,7 +127,7 @@ Limit the size, verify the type from the content, give the file a new name, and 
 
 ### If it is Next.js
 
-- Server Actions can be called directly with POST even if they do not appear in the interface. Look for identity, authorization and input checks inside each one. A check on the page does not protect the action.
+- Server Actions can be called directly with POST even if they do not appear in the interface. Look for identity, authorization and input checks inside each one. TypeScript types are not checked at runtime, so a caller can send any value. Validate every argument with a schema. A check on the page does not protect the action.
 - `proxy.ts` (formerly `middleware.ts`) is not an authorization boundary. Check authorization where the data is read.
 - If a whole database record is passed to a Client Component, every field goes to the browser. Pass only the fields that are needed, and put `import 'server-only'` in the data layer.
 - Treat `[param]`, `searchParams`, `route.ts` and `images.remotePatterns` as paths for untrusted input.
@@ -159,6 +164,17 @@ npm audit --omit=dev
 git grep -nE 'dangerouslySetInnerHTML|innerHTML|eval\(|child_process|queryRawUnsafe'
 git grep -nE "['\"]use server['\"]"
 git grep -niE 'using \(true\)|security definer|create (or replace )?view' -- '*.sql'
+
+# Default credentials, shows only file names
+git grep -liE "(password|passwd|sifre|şifre|parola)['\"]?[[:space:]]*[:=][[:space:]]*['\"][^'\"]+['\"]"
+git ls-files | grep -iE 'seed|fixture|login|signin'
+
+# Role escalation and function permissions
+git grep -niE 'raw_user_meta_data|user_metadata' -- '*.sql' '*.ts' '*.tsx' '*.js'
+git grep -niE '(grant|revoke).*execute' -- '*.sql'
+
+# Supabase writes whose result is not used
+git grep -nE '^[[:space:]]*await .*\.(insert|update|upsert|delete|rpc)\(' -- '*.ts' '*.tsx' '*.js'
 
 # SQL injection candidates
 git grep -nE 'FromSqlRaw|ExecuteSqlRaw|SqlQueryRaw|CommandText|NpgsqlCommand\(' -- '*.cs'
@@ -236,6 +252,7 @@ Verify here when you are unsure or the information may have changed:
 - OWASP SQL Injection Prevention: https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
 - CWE: https://cwe.mitre.org/
 - Supabase RLS: https://supabase.com/docs/guides/database/row-level-security
+- Postgres function privileges: https://www.postgresql.org/docs/current/sql-createfunction.html
 - MDN security guides: https://developer.mozilla.org/en-US/docs/Web/Security/Practical_implementation_guides
 - Next.js data security: https://nextjs.org/docs/app/guides/data-security
 - Next.js CSP: https://nextjs.org/docs/app/guides/content-security-policy

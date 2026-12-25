@@ -35,12 +35,12 @@ The skill is written in English. Reports follow your language.
 
 | Area | Example checks |
 |---|---|
-| Every project | Leaked keys, packages, XSS, security headers |
+| Every project | Leaked keys, default passwords, packages, XSS, security headers |
 | APIs and databases | Authorization, SQL injection, SSRF, CSRF, webhook signatures |
-| Supabase and multi-tenancy | RLS, policies, `service_role`, views, tenant isolation |
+| Supabase and multi-tenancy | RLS, policies, role escalation, function permissions, tenant isolation |
 | .NET and Postgres | `FromSqlRaw`, dynamic `EXECUTE`, database roles |
 | Next.js | Server Actions, `proxy.ts`, data sent to the browser, CSP |
-| Payments and business rules | Prices sent by the browser, reused coupons, skipped steps |
+| Payments and business rules | Prices sent by the browser, ignored errors, skipped steps |
 | AI and agents | Prompt injection, tool permissions, cost limits |
 | Moving off a hacked site | Hidden spam, old accounts, DNS |
 
