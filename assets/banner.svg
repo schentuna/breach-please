@@ -4,7 +4,7 @@
 <g font-family="Arial Black,Helvetica Neue,Arial,sans-serif" font-weight="900" fill="#f3efe2">
 <text x="72" y="196" font-size="128" textLength="560" lengthAdjust="spacingAndGlyphs">BREACH,</text>
 <text x="72" y="320" font-size="128" textLength="590" lengthAdjust="spacingAndGlyphs" fill="#ffb02e">PLEASE.</text></g>
-<text x="76" y="372" font-family="Helvetica Neue,Arial,sans-serif" font-size="26" fill="#a9c2b6">Kanıt yoksa bulgu yok. Web projeleri için güvenlik review'u.</text>
+<text x="76" y="372" font-family="Helvetica Neue,Arial,sans-serif" font-size="26" fill="#a9c2b6">Kanıt yoksa bulgu yok.</text>
 <g transform="rotate(3 990 230)">
 <rect x="770" y="76" width="430" height="300" rx="6" fill="#f3efe2"/>
 <rect x="770" y="76" width="430" height="58" rx="6" fill="#d8402f"/><rect x="770" y="120" width="430" height="14" fill="#d8402f"/>
