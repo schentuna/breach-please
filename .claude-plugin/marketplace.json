@@ -1,0 +1,14 @@
+{
+  "name": "schentuna",
+  "description": "Claude plugins by schentuna",
+  "owner": {
+    "name": "schentuna"
+  },
+  "plugins": [
+    {
+      "name": "breach-please",
+      "source": "./",
+      "description": "Evidence-first security review for web projects, based on OWASP standards."
+    }
+  ]
+}

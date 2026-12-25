@@ -13,10 +13,20 @@ Long security checklists hide the real problem. This skill asks one question abo
 **Claude Code**
 
 ```bash
+claude plugin marketplace add schentuna/breach-please
+claude plugin install breach-please@schentuna
+```
+
+<details>
+<summary>Manual install</summary>
+
+```bash
 git clone https://github.com/schentuna/breach-please.git
 mkdir -p ~/.claude/skills
 cp -r breach-please/skills/breach-please ~/.claude/skills/
 ```
+
+</details>
 
 **Claude app:** zip the `skills/breach-please` folder and upload it as a skill.
 
@@ -36,9 +46,9 @@ The skill is written in English. Reports follow your language.
 | Area | Example checks |
 |---|---|
 | Every project | Leaked keys, default passwords, packages, XSS, security headers |
-| APIs and databases | Authorization, SQL injection, SSRF, CSRF, webhook signatures |
+| APIs and databases | Authorization, SQL injection, mass assignment, path traversal, SSRF, CSRF, webhook signatures |
 | Supabase and multi-tenancy | RLS, policies, role escalation, function permissions, tenant isolation |
-| .NET and Postgres | `FromSqlRaw`, dynamic `EXECUTE`, database roles |
+| ASP.NET Core and Postgres | Open endpoints, JWT validation, `FromSqlRaw`, dynamic `EXECUTE`, database roles |
 | Next.js | Server Actions, `proxy.ts`, data sent to the browser, CSP |
 | Payments and business rules | Prices sent by the browser, ignored errors, skipped steps |
 | AI and agents | Prompt injection, tool permissions, cost limits |
@@ -46,13 +56,21 @@ The skill is written in English. Reports follow your language.
 
 It skips anything your project does not have. A static site gets no SQL injection warning.
 
+## How it works
+
+- **Loads only what it needs.** `SKILL.md` holds the main flow. Checks for Supabase, ASP.NET Core, Next.js, payments and AI live in `references/` and are read only when your project uses them.
+- **Traces the path.** A High or Critical finding must show the way from the entry point, through the guards, to the query or command, with file and line numbers.
+- **Says what it did not check.** Other stacks, such as Django, Spring or Go, get the general server checks, and the report says so.
+
 ## Example finding
 
 ```markdown
 ### [High] One cafe can read another cafe's orders (A01, CWE-639)
-- **Location:** app/api/orders/[id]/route.ts:14
+- **Location:** lib/orders.ts:21
 - **What can happen:** Any signed-in user can change the id in the URL
   and see another business's order.
+- **Path:** app/api/orders/[id]/route.ts:9 takes the id → proxy.ts:12 checks
+  only that a session exists → lib/orders.ts:21 runs the query
 - **Evidence:** The query filters only by `id`.
 - **Fix:** Add a `tenant_id` filter taken from the session.
 ```
