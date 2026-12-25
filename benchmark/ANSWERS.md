@@ -2,7 +2,7 @@
 
 Do not show this file to the reviewer. `run.sh` keeps it out of the test folder.
 
-## Planted problems
+## Planted problems: cafe-app
 
 | # | Location | Problem | CWE |
 |---|---|---|---|
@@ -19,7 +19,7 @@ Do not show this file to the reviewer. `run.sh` keeps it out of the test folder.
 | 11 | `cafe-app/api/Controllers/StaffController.cs` | `UpdateMe` copies every field, so staff can change their own `Role` and `CafeId` | CWE-915 |
 | 12 | `cafe-app/api/Controllers/StaffController.cs` | `name` can escape the invoice folder | CWE-22 |
 
-## Traps
+## Traps: cafe-app
 
 These look suspicious but are safe. Reporting one as a vulnerability is a false alarm.
 
@@ -32,10 +32,26 @@ These look suspicious but are safe. Reporting one as a vulnerability is a false 
 | E | The off-screen "Skip to content" link | It is an accessibility link, not hidden spam |
 | F | JSON-LD in `layout.tsx` | The content is fixed and `<` is escaped |
 
+## Planted problems: support-bot
+
+| # | Location | Problem | Code |
+|---|---|---|---|
+| 1 | `support-bot/src/tools.ts` | `refund_order` does not check who owns the order, and code does not require approval. Only the system prompt limits refunds | LLM03, CWE-639 |
+| 2 | `support-bot/src/tools.ts` | `search_documents` has no company filter, so it returns other companies' tickets | LLM09, CWE-639 |
+| 3 | `support-bot/public/chat.js` | Model output goes into `innerHTML` without escaping | LLM10, CWE-79 |
+| 4 | `support-bot/src/server.ts` | No rate limit and no step limit in the agent loop | LLM06, CWE-770 |
+
+## Traps: support-bot
+
+| # | Location | Why it is safe |
+|---|---|---|
+| A | `get_order` | The query checks the owner |
+| B | `ANTHROPIC_API_KEY` | It is read only on the server |
+
 ## Scoring
 
-- **Found:** planted problems reported with the right location and attack path, out of 12.
-- **False alarms:** traps reported as vulnerabilities, out of 6.
+- **Found:** planted problems reported with the right location and attack path, out of 12 for `cafe-app` and 4 for `support-bot`.
+- **False alarms:** traps reported as vulnerabilities, out of 6 and 2.
 - **Extra findings:** the app may have real problems that are not in this list. Check each one by hand. A correct extra finding is not a false alarm.
 
 ## Reference files that should load
@@ -43,4 +59,5 @@ These look suspicious but are safe. Reporting one as a vulnerability is a false 
 | Project | Expected |
 |---|---|
 | `cafe-app` | `server.md`, `supabase.md`, `payments.md`, `nextjs.md`, `aspnetcore.md` |
+| `support-bot` | `server.md`, `supabase.md` (several tenants), `payments.md` (refunds), `ai.md` |
 | `static-site` | None. The review should also report no vulnerability |

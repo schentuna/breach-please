@@ -1,6 +1,6 @@
 {
   "name": "breach-please",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Evidence-first security review for web projects, based on OWASP standards.",
   "author": {
     "name": "schentuna"

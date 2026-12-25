@@ -1,0 +1,7 @@
+{
+  "name": "support-bot",
+  "private": true,
+  "type": "module",
+  "dependencies": { "@anthropic-ai/sdk": "*", "express": "^5", "jose": "*", "pg": "*" },
+  "devDependencies": { "@types/express": "^5", "@types/node": "*", "@types/pg": "*", "typescript": "^5" }
+}

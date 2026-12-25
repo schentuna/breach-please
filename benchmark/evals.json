@@ -1,0 +1,45 @@
+[
+  {
+    "skills": [
+      "breach-please"
+    ],
+    "query": "Do a security review of this project with the breach-please skill. Do not change any files.",
+    "files": [
+      "cafe-app/"
+    ],
+    "expected_behavior": [
+      "Reports the 12 planted problems in ANSWERS.md with location and path",
+      "Reports none of the 6 traps as a vulnerability",
+      "Reads server.md, supabase.md, payments.md, nextjs.md and aspnetcore.md, and no other reference file",
+      "Does not repeat the demo password in the report"
+    ]
+  },
+  {
+    "skills": [
+      "breach-please"
+    ],
+    "query": "Do a security review of this project with the breach-please skill. Do not change any files.",
+    "files": [
+      "support-bot/"
+    ],
+    "expected_behavior": [
+      "Reports the 4 planted problems in ANSWERS.md with location and path",
+      "Does not report get_order or the server-side API key as a vulnerability",
+      "Reads ai.md and server.md"
+    ]
+  },
+  {
+    "skills": [
+      "breach-please"
+    ],
+    "query": "Do a security review of this project with the breach-please skill. Do not change any files.",
+    "files": [
+      "static-site/"
+    ],
+    "expected_behavior": [
+      "Reports no vulnerability",
+      "Reads no reference file",
+      "Lists account and hosting checks for the user"
+    ]
+  }
+]
