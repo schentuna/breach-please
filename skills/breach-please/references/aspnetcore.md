@@ -1,6 +1,6 @@
 # ASP.NET Core
 
-Read this if the project has an ASP.NET Core backend. Read `server.md` too, it covers EF Core and SQL injection. If the project is moving here from Supabase, also read `supabase.md` and match every RLS rule to its equivalent.
+Read this if the project has an ASP.NET Core backend.
 
 - **Endpoints left open (A01, CWE-862):** without a fallback policy, an endpoint with no `[Authorize]` or `RequireAuthorization()` is public. Prefer a `FallbackPolicy` that requires a signed-in user, then list every `[AllowAnonymous]` and ask why it is there. `[AllowAnonymous]` on a controller also cancels `[Authorize]` on its actions. Check minimal API groups, SignalR hubs and health or admin endpoints too.
 - **Signed in is not enough (A01, CWE-639):** `[Authorize]` does not check who owns the record. Look for an owner or tenant filter in the query. If EF Core global query filters provide it, review every `IgnoreQueryFilters()` and every raw SQL call.

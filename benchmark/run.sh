@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Runs the skill on both demo projects. Needs Claude Code (signed in), git and jq.
+# Runs the skill on the demo projects. Needs Claude Code (signed in), git and jq.
 # Usage: ./run.sh [output-folder]
+# Pick a model with MODEL, for example: MODEL=haiku ./run.sh
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 out="${1:-$here/results}"
@@ -13,7 +14,7 @@ trap 'rm -rf "$work"' EXIT
 mkdir "$work/plugin"
 cp -r "$here/../.claude-plugin" "$here/../skills" "$work/plugin/"
 
-for project in cafe-app static-site; do
+for project in cafe-app support-bot static-site; do
   cp -r "$here/$project" "$work/$project"
   cd "$work/$project"
   git init -q
@@ -23,6 +24,7 @@ for project in cafe-app static-site; do
   echo "Reviewing $project..."
   claude -p "Do a security review of this project with the breach-please skill. Do not change any files." \
     --plugin-dir "$work/plugin" \
+    ${MODEL:+--model "$MODEL"} \
     --allowedTools "Skill" "Read" "Glob" "Grep" "Bash(git grep:*)" "Bash(git log:*)" "Bash(git ls-files:*)" \
     --output-format stream-json --verbose > "$work/$project.jsonl" < /dev/null
 

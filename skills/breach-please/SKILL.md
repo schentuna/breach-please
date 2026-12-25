@@ -1,11 +1,24 @@
 ---
-name: "breach-please"
-description: "Security review for web projects during design, coding or launch. Use for \"is this safe\", \"security review\", forms, login, APIs, admin panels, Supabase/RLS, SQL injection, payments, AI features, new packages and deployments, in any language."
+name: breach-please
+description: "Reviews the security of web projects during design, coding or launch, and reports each exploitable problem with its location, evidence and fix. Use when the user asks \"is this safe\" or for a \"security review\", or works on forms, login, APIs, admin panels, Supabase/RLS, SQL injection, ASP.NET Core, payments, AI features, new packages or deployments, in any language."
 ---
 
 # Breach Please: web security review
 
 The goal is to find problems that can really be exploited and to report each one with its fix. A long list without evidence distracts the reader from the real problem. Write the report in the user's language.
+
+## Workflow
+
+Copy this checklist and tick off each step as you go:
+
+```
+- [ ] 1. Set the scope: type, valuable data, inputs, stage
+- [ ] 2. Read the matching reference files, then check
+- [ ] 3. Verify each candidate and trace its path
+- [ ] 4. Write the report, then validate it
+```
+
+If step 3 or 4 shows a gap, go back to the code before you continue.
 
 ## 1. Set the scope
 
@@ -34,15 +47,16 @@ After setting the scope, read the reference files that match it, and no others. 
 
 | If the project has | Read |
 |---|---|
-| A server, API, database, login, admin panel or file uploads | `references/server.md` |
-| Supabase, Postgres RLS or several tenants | `references/supabase.md` |
-| Payments, orders or critical business rules | `references/payments.md` |
-| AI, a chatbot or an agent | `references/ai.md` |
-| Next.js | `references/nextjs.md` |
-| ASP.NET Core | `references/aspnetcore.md` |
-| A hacked site it is replacing | `references/hacked-site.md` |
+| A server, API, database, login, admin panel or file uploads | [references/server.md](references/server.md) |
+| Supabase, Postgres RLS or several tenants | [references/supabase.md](references/supabase.md) |
+| Payments, orders or critical business rules | [references/payments.md](references/payments.md) |
+| AI, a chatbot or an agent | [references/ai.md](references/ai.md) |
+| Next.js | [references/nextjs.md](references/nextjs.md) |
+| ASP.NET Core | [references/aspnetcore.md](references/aspnetcore.md) and [references/server.md](references/server.md) |
+| A move from Supabase to another backend | [references/supabase.md](references/supabase.md), to match every RLS rule to its equivalent |
+| A hacked site it is replacing | [references/hacked-site.md](references/hacked-site.md) |
 
-A static site usually needs none of them, except `nextjs.md` when it is built with Next.js. If you find a new area during the review, read its file then. If a matching file cannot be read, say so under "not checked".
+Read each file in full. A static site usually needs none of them, except `nextjs.md` when it is built with Next.js. If you find a new area during the review, read its file then. If a matching file cannot be read, say so under "not checked".
 
 For a stack without its own file, such as Django, Spring or Go, use `server.md` and check the framework's official security documentation. Say in the report that the review had no checks specific to that framework.
 
@@ -82,7 +96,7 @@ The Top 10 is an awareness list, not proof of adequate security. Do not write re
 
 ### Starter commands
 
-Run the ones that fit the project, together with those in the reference files you read. Command output is a candidate to investigate, not a finding. If a tool is not installed, ask before installing it, and list any check that did not run under "not checked".
+Run the ones that fit the project, together with those in the reference files you read. Command output is a candidate to investigate, not a finding. The commands need `git`. `gitleaks`, `npm` and `curl` are optional. If a tool is not installed, ask before installing it, and list any check that did not run under "not checked".
 
 ```bash
 # Keys in working files and Git history, values are hidden
@@ -179,6 +193,17 @@ Example of a good finding:
 Example of a bad finding: "[Critical] There may be an SQL injection risk, inputs should be checked." It has no location, attack path or evidence, and its severity is inflated. Do not write this.
 
 If you are not sure of the CWE number, leave it out. Order findings by severity. If there are no problems, say so, and do not invent findings to fill the list. Do not say "the site is secure". State what you checked and what you found within that scope. When asked for a review, do not change the code. Apply a fix only if the user asks, then repeat the same check.
+
+### Validate the report
+
+Check the draft before you send it. This list is for you, so leave it out of the report:
+
+- Every finding has a location, an attack step, evidence and a fix.
+- Every High and Critical finding has a path, and you opened each file on it.
+- No secret value or password appears in the text.
+- Every matching reference file was read, or is listed under "not checked".
+
+If a check fails, correct the report and check it again. Send it only when all of them pass. If the evidence is missing, drop the finding or move it to "For you to check".
 
 ## Sources
 
