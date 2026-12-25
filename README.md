@@ -1,16 +1,14 @@
-<p align="center"><img src="assets/banner.svg" alt="Breach Please: web projeleri için güvenlik review skill'i" width="100%"></p>
+<p align="center"><img src="assets/banner.svg" alt="Breach Please: a security review skill for web projects" width="100%"></p>
 
-**Breach Please**, Claude için Türkçe bir güvenlik review skill'i. Web projeni tasarlarken, kodlarken veya yayına çıkarken inceler; bulduğu her sorunu yeri, kanıtı ve düzeltmesiyle yazar.
+**Breach Please** is a security review skill for Claude. It checks your web project while you design, code or launch it, and reports every problem with its location, evidence and fix.
 
-> **In English:** A Claude skill that reviews web projects for exploitable security issues, mapped to OWASP and CWE. Instructions are in Turkish; reports follow your language.
+## Why?
 
-## Neden?
+Long security checklists hide the real problem. This skill asks one question about every candidate finding:
 
-Uzun güvenlik listeleri asıl sorunu gizler. Bu skill her aday bulguya tek soru sorar:
+**Who, with what input, reaches what?** No answer, no finding.
 
-**Kim, hangi girdiyle, neye ulaşır?** Cevabı yoksa rapora girmez.
-
-## Kurulum
+## Install
 
 **Claude Code**
 
@@ -20,57 +18,59 @@ mkdir -p ~/.claude/skills
 cp -r breach-please/skills/breach-please ~/.claude/skills/
 ```
 
-**Claude uygulaması:** `skills/breach-please` klasörünü zip'leyip skill olarak yükle.
+**Claude app:** zip the `skills/breach-please` folder and upload it as a skill.
 
-## Kullanım
+## Use
 
 ```text
-Bu projeye security review yap
-Bu API güvenli mi?
-Yayına çıkmadan önce kontrol et
-Supabase policy'lerimi incele
+Do a security review of this project
+Is this API safe?
+Check this before I launch
+Review my Supabase policies
 ```
 
-## Neye bakar?
+The skill is written in English. Reports follow your language.
 
-| Alan | Örnek kontroller |
+## What it checks
+
+| Area | Example checks |
 |---|---|
-| Her projede | Sızmış anahtar, paketler, XSS, güvenlik başlıkları |
-| API ve veritabanı | Yetki, SQL injection, SSRF, CSRF, webhook imzası |
-| Supabase ve çok kiracılı yapı | RLS, policy, `service_role`, view'lar, kiracı izolasyonu |
-| .NET ve Postgres | `FromSqlRaw`, dinamik `EXECUTE`, veritabanı rolü |
-| Next.js | Server Action, `proxy.ts`, tarayıcıya giden veri, CSP |
-| Ödeme ve iş kuralı | Tarayıcıdan gelen fiyat, çift kupon, atlanan adım |
-| Yapay zekâ ve ajanlar | Prompt injection, araç yetkisi, maliyet sınırı |
-| Hack'lenmiş siteden taşıma | Gizli spam, eski hesaplar, DNS |
+| Every project | Leaked keys, packages, XSS, security headers |
+| APIs and databases | Authorization, SQL injection, SSRF, CSRF, webhook signatures |
+| Supabase and multi-tenancy | RLS, policies, `service_role`, views, tenant isolation |
+| .NET and Postgres | `FromSqlRaw`, dynamic `EXECUTE`, database roles |
+| Next.js | Server Actions, `proxy.ts`, data sent to the browser, CSP |
+| Payments and business rules | Prices sent by the browser, reused coupons, skipped steps |
+| AI and agents | Prompt injection, tool permissions, cost limits |
+| Moving off a hacked site | Hidden spam, old accounts, DNS |
 
-Projede olmayan yüzeyi atlar. Statik siteye SQL injection uyarısı yazmaz.
+It skips anything your project does not have. A static site gets no SQL injection warning.
 
-## Örnek bulgu
+## Example finding
 
 ```markdown
-### [Yüksek] Bir kafe başka kafenin siparişlerini okuyabiliyor (A01, CWE-639)
-- **Yer:** app/api/orders/[id]/route.ts:14
-- **Ne olabilir:** Giriş yapmış bir kullanıcı URL'deki id'yi değiştirip
-  başka işletmenin siparişini görür.
-- **Kanıt:** Sorgu yalnızca `id` ile filtreliyor.
-- **Düzeltme:** Sorguya oturumdan alınan `tenant_id` filtresini ekle.
+### [High] One cafe can read another cafe's orders (A01, CWE-639)
+- **Location:** app/api/orders/[id]/route.ts:14
+- **What can happen:** Any signed-in user can change the id in the URL
+  and see another business's order.
+- **Evidence:** The query filters only by `id`.
+- **Fix:** Add a `tenant_id` filter taken from the session.
 ```
 
-Örnek kurgudur.
+This example is fictional.
 
-## Referanslar
+## Standards
 
 [OWASP Top 10:2025](https://top10.owasp.org/2025/) · [ASVS 5.0.0](https://owasp.org/www-project-application-security-verification-standard/) · [WSTG](https://owasp.org/www-project-web-security-testing-guide/) · [API Security Top 10:2023](https://owasp.org/API-Security/editions/2023/en/0x11-t10/) · [LLM Top 10 2026](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/) · [CWE](https://cwe.mitre.org/)
 
-## Sınırları
+## Limits
 
-- Sızma testinin ya da resmi denetimin yerini tutmaz, uyumluluk belgesi vermez.
-- Yalnızca kendi projende veya izin aldığın sistemlerde kullan.
-- Proje yeni. Yanlış ya da eksik bir kontrol görürsen issue aç; gerçek anahtar veya müşteri verisi paylaşma.
+- It does not replace a penetration test or a formal audit, and it does not certify compliance.
+- Use it only on your own projects or on systems you have permission to test.
+- The project is new. If a check is wrong or missing, open an issue, but never post real keys or customer data.
 
-OWASP ve MITRE ile bağlantılı değildir.
+Not affiliated with OWASP or MITRE.
 
-## Lisans
+## License
 
 [MIT](LICENSE)

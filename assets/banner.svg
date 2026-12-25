@@ -1,18 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 480" role="img" aria-label="Breach Please: kanıt yoksa bulgu yok">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 480" role="img" aria-label="Breach Please: no evidence, no finding">
 <rect width="1280" height="480" fill="#12211c"/>
 <g fill="none" stroke="#20382f" stroke-width="2"><path d="M0 400H1280M0 440H1280"/></g>
 <g font-family="Arial Black,Helvetica Neue,Arial,sans-serif" font-weight="900" fill="#f3efe2">
 <text x="72" y="196" font-size="128" textLength="560" lengthAdjust="spacingAndGlyphs">BREACH,</text>
 <text x="72" y="320" font-size="128" textLength="590" lengthAdjust="spacingAndGlyphs" fill="#ffb02e">PLEASE.</text></g>
-<text x="76" y="372" font-family="Helvetica Neue,Arial,sans-serif" font-size="26" fill="#a9c2b6">Kanıt yoksa bulgu yok.</text>
+<text x="76" y="372" font-family="Helvetica Neue,Arial,sans-serif" font-size="26" fill="#a9c2b6">No evidence, no finding.</text>
 <g transform="rotate(3 990 230)">
 <rect x="770" y="76" width="430" height="300" rx="6" fill="#f3efe2"/>
 <rect x="770" y="76" width="430" height="58" rx="6" fill="#d8402f"/><rect x="770" y="120" width="430" height="14" fill="#d8402f"/>
 <g font-family="Menlo,Consolas,DejaVu Sans Mono,monospace" font-size="19" fill="#12211c">
-<text x="796" y="113" fill="#fff" font-weight="700" font-size="22">YÜKSEK</text><text x="1174" y="113" fill="#fff" text-anchor="end">A01 / CWE-639</text>
+<text x="796" y="113" fill="#fff" font-weight="700" font-size="22">HIGH</text><text x="1174" y="113" fill="#fff" text-anchor="end">A01 / CWE-639</text>
 <text x="796" y="178">orders/[id]/route.ts:14</text>
-<text x="796" y="224" fill="#5d6f66">kim?</text><text x="900" y="224">giriş yapan herkes</text>
-<text x="796" y="262" fill="#5d6f66">neyle?</text><text x="900" y="262">URL'deki id</text>
-<text x="796" y="300" fill="#5d6f66">nereye?</text><text x="900" y="300">başkasının siparişi</text>
-<text x="796" y="346" fill="#1c7a4f" font-weight="700">+ tenant_id filtresi</text></g></g>
+<text x="796" y="224" fill="#5d6f66">who?</text><text x="900" y="224">any signed-in user</text>
+<text x="796" y="262" fill="#5d6f66">how?</text><text x="900" y="262">the id in the URL</text>
+<text x="796" y="300" fill="#5d6f66">what?</text><text x="900" y="300">someone else's order</text>
+<text x="796" y="346" fill="#1c7a4f" font-weight="700">+ tenant_id filter</text></g></g>
 </svg>
