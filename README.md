@@ -79,7 +79,9 @@ This example is fictional.
 
 ## Benchmark
 
-[`benchmark/`](benchmark/) has a demo app with 12 planted vulnerabilities and 6 traps, plus a safe static site. One command runs the skill on both and lists the reference files it read. No scored run has been published yet.
+[`benchmark/`](benchmark/) has a demo app with 12 planted vulnerabilities and 6 traps, plus a safe static site. One command runs the skill on both and lists the reference files it read.
+
+First run (2026-12-25, Claude Opus 5.6): 12 of 12 found, no false alarms. This is a single run on an app built around the skill's own checks, so read the [limits](benchmark/README.md#results) and a [full example report](benchmark/reports/2026-12-25/cafe-app.md).
 
 ## Standards
 
