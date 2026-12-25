@@ -1,0 +1,18 @@
+{
+  "name": "breach-please",
+  "version": "1.0.0",
+  "description": "Evidence-first security review for web projects, based on OWASP standards.",
+  "author": {
+    "name": "schentuna"
+  },
+  "repository": "https://github.com/schentuna/breach-please",
+  "license": "MIT",
+  "keywords": [
+    "security",
+    "owasp",
+    "code-review",
+    "supabase",
+    "nextjs",
+    "aspnetcore"
+  ]
+}
